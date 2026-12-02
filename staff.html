@@ -98,6 +98,35 @@ header{background:var(--bg2);border-bottom:1px solid var(--bdr);display:flex;ali
 .pgl{font-size:10px;color:var(--txt3);font-family:'DM Mono',monospace;margin-bottom:3px;text-transform:uppercase;}
 .pgv{font-size:12px;color:var(--txt);}
 .empty{text-align:center;padding:40px 20px;color:var(--txt2);}
+.login-btn:disabled{opacity:.6;cursor:wait;}
+.tabs{overflow-x:auto;}
+.tab{white-space:nowrap;flex:1 0 auto;padding:10px 10px;}
+.att-card{border-radius:var(--r2);padding:16px;margin-bottom:14px;border:1px solid var(--bdr);background:var(--panel);}
+.att-card.in{border-color:rgba(34,201,126,.35);background:linear-gradient(135deg,rgba(34,201,126,.10),rgba(34,201,126,.02));}
+.att-card.due{border-color:rgba(232,197,71,.35);background:linear-gradient(135deg,rgba(232,197,71,.10),rgba(232,197,71,.02));}
+.att-k{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--txt2);margin-bottom:6px;}
+.att-big{font-family:'Syne',sans-serif;font-size:19px;font-weight:700;margin-bottom:4px;}
+.att-btn{width:100%;border:none;border-radius:var(--r);padding:14px;font-size:16px;font-weight:700;cursor:pointer;margin-top:12px;font-family:'Instrument Sans',sans-serif;}
+.att-btn.go{background:var(--acc);color:#02120a;}
+.att-btn.out{background:var(--red);color:#fff;}
+.att-btn.ghost{background:transparent;border:1px solid var(--bdr);color:var(--txt2);font-size:13px;padding:9px;font-weight:500;}
+.att-btn:disabled{opacity:.45;cursor:not-allowed;}
+.ab{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-family:'DM Mono',monospace;white-space:nowrap;}
+.ab.on-time,.ab.inside{background:rgba(34,201,126,.12);color:var(--acc);}
+.ab.late,.ab.early-leave,.ab.absent,.ab.outside{background:rgba(240,74,88,.12);color:var(--red);}
+.ab.early,.ab.overtime{background:rgba(79,142,247,.13);color:var(--blue);}
+.ab.unscheduled,.ab.manual,.ab.no-location,.ab.waiting{background:rgba(245,133,58,.12);color:var(--orange);}
+.ab.no-sites,.ab.leave{background:var(--bg3);color:var(--txt2);}
+.cam-ov{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:300;display:none;align-items:center;justify-content:center;padding:14px;}
+.cam-ov.open{display:flex;}
+.cam-box{background:var(--panel);border:1px solid var(--bdr);border-radius:16px;width:100%;max-width:420px;padding:16px;max-height:100vh;overflow-y:auto;}
+.cam-frame{position:relative;width:100%;aspect-ratio:1/1;background:#000;border-radius:12px;overflow:hidden;margin:10px 0;}
+.cam-frame video,.cam-frame img{width:100%;height:100%;object-fit:cover;}
+.cam-frame video{transform:scaleX(-1);}
+.cam-snap{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:64px;height:64px;border-radius:50%;border:4px solid #fff;background:rgba(255,255,255,.25);cursor:pointer;}
+.cam-line{font-size:12px;color:var(--txt2);margin:4px 0;line-height:1.6;}
+.hist{background:var(--panel);border:1px solid var(--bdr);border-radius:var(--r);padding:11px 13px;margin-bottom:6px;}
+@media (max-width:420px){ .login-card{padding:28px 20px;} .tab{font-size:11px;} .req-grid{grid-template-columns:1fr 1fr;} }
 </style>
 </head>
 <body>
@@ -105,26 +134,24 @@ header{background:var(--bg2);border-bottom:1px solid var(--bdr);display:flex;ali
 <div class="login-screen" id="loginScreen">
   <div class="login-card">
     <div class="login-logo">Lab<em>Roster</em></div>
-    <div class="login-labname">Ankuram Labs</div>
+    <div class="login-labname labNameTxt">Ankuram Labs</div>
     <div class="login-sub">Staff Portal — Enter your PIN</div>
-    <div id="diagBox" style="background:var(--bg3);border:1px solid var(--bdr);border-radius:8px;padding:10px 12px;margin-bottom:14px;font-family:'DM Mono',monospace;font-size:10px;color:var(--txt2);text-align:left;line-height:1.8;display:none"></div>
-    <div class="gas-setup" id="gasSetupBanner">
-      <b>⚠ Not connected to lab server</b>
-      <p>Ask your admin for the Google Sheets URL and paste it here:</p>
-      <input class="gas-input" id="staffGasInput" placeholder="https://script.google.com/macros/s/…/exec">
-      <button class="gas-btn" onclick="saveStaffGasUrl()">Save & Connect</button>
+<div class="inapp" style="display:none;background:rgba(245,133,58,.1);border:1px solid rgba(245,133,58,.35);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:var(--orange);text-align:left;line-height:1.5">
+      ⚠ This page is open inside another app (e.g. WhatsApp). Camera and location may not work here.
+      <a class="chromeLink" href="#" style="display:block;margin-top:8px;background:var(--orange);color:#fff;text-align:center;border-radius:8px;padding:9px;font-weight:600;text-decoration:none">Open in Chrome</a>
     </div>
     <div class="login-label">Your 4-digit PIN</div>
-    <input class="login-input" type="password" id="loginPin" maxlength="4" placeholder="••••" inputmode="numeric" autofocus>
-    <button class="login-btn" id="loginBtnEl" onclick="doLogin()">Sign In</button>
-    <div class="login-err" id="loginErr">Incorrect PIN. Please try again.</div>
+    <input class="login-input" type="password" id="loginPin" maxlength="4" placeholder="••••" inputmode="numeric" autocomplete="off" autofocus>
+    <button class="login-btn" id="loginBtn" onclick="doLogin()">Sign In</button>
+    <div class="login-err" id="loginErr"></div>
+    <div style="margin-top:18px;font-size:11px"><a href="admin.html" style="color:var(--txt3)">Admin login →</a></div>
   </div>
 </div>
 
 <div class="app-shell" id="appShell">
   <header>
     <div>
-      <div class="hdr-meta">Ankuram Labs</div>
+      <div class="hdr-meta labNameTxt">Ankuram Labs</div>
       <div class="logo">Lab<em>Roster</em> <span style="font-family:'DM Mono',monospace;font-size:9px;color:var(--txt3)">STAFF</span></div>
     </div>
     <div class="hdr-right">
@@ -134,409 +161,526 @@ header{background:var(--bg2);border-bottom:1px solid var(--bdr);display:flex;ali
     </div>
   </header>
   <div class="tabs">
-    <div class="tab active" onclick="switchTab('duty')">🔬 My Duty</div>
-    <div class="tab" onclick="switchTab('leave')">📩 Request Leave</div>
-    <div class="tab" onclick="switchTab('requests')">📋 My Requests</div>
-    <div class="tab" onclick="switchTab('profile')">👤 Profile</div>
+    <div class="tab active" data-t="duty" onclick="switchTab('duty')">🔬 My Duty</div>
+    <div class="tab" data-t="att" onclick="switchTab('att')">🕒 Attendance</div>
+    <div class="tab" data-t="leave" onclick="switchTab('leave')">📩 Leave</div>
+    <div class="tab" data-t="requests" onclick="switchTab('requests')">📋 Requests</div>
+    <div class="tab" data-t="profile" onclick="switchTab('profile')">👤 Profile</div>
   </div>
   <div class="content">
+    <div class="inapp" style="display:none;background:rgba(245,133,58,.1);border:1px solid rgba(245,133,58,.35);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:var(--orange);text-align:left;line-height:1.5">
+      ⚠ This page is open inside another app (e.g. WhatsApp). Camera and location may not work here.
+      <a class="chromeLink" href="#" style="display:block;margin-top:8px;background:var(--orange);color:#fff;text-align:center;border-radius:8px;padding:9px;font-weight:600;text-decoration:none">Open in Chrome</a>
+    </div>
     <div class="view active" id="view-duty"></div>
+    <div class="view" id="view-att"></div>
     <div class="view" id="view-leave"></div>
     <div class="view" id="view-requests"></div>
     <div class="view" id="view-profile"></div>
   </div>
 </div>
 
+<div class="cam-ov" id="camOv">
+  <div class="cam-box">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div class="lf-title" id="camTitle">Check In</div>
+      <button class="logout-btn" onclick="closeCapture()">Cancel</button>
+    </div>
+    <div class="cam-line" id="camDuty"></div>
+    <div class="cam-frame" id="camFrame">
+      <video id="camVideo" playsinline muted autoplay></video>
+      <img id="camPreview" style="display:none" alt="Your selfie">
+      <button class="cam-snap" id="camSnap" onclick="snap()" title="Take selfie"></button>
+    </div>
+    <div id="camFallback" style="display:none;margin-bottom:8px">
+      <div class="cam-line">Camera preview is not available in this browser. Tap below to take a selfie:</div>
+      <a class="chromeLink" href="#" style="display:none;margin:6px 0 8px;background:var(--orange);color:#fff;text-align:center;border-radius:8px;padding:9px;font-weight:600;text-decoration:none">Open in Chrome instead</a>
+      <input type="file" accept="image/*" capture="user" id="camFile" onchange="fileFallback(this)" class="fc">
+    </div>
+    <div class="cam-line" id="camLoc">📍 Getting your location…</div>
+    <div class="err-box" id="camErr"></div>
+    <div style="display:flex;gap:8px">
+      <button class="att-btn ghost" id="camRetake" style="display:none;flex:1" onclick="retake()">↺ Retake</button>
+      <button class="att-btn go" id="camSubmit" style="flex:2" onclick="submitCapture()" disabled>Submit</button>
+    </div>
+  </div>
+</div>
+
 <script>
-const GAS_URL = localStorage.getItem('gasUrl') || 'https://script.google.com/macros/s/AKfycbwXK_3NkrRf-48BcP4QuYWHqZvSGBJIe3vpwI4LuqYfVOjkIsYvNg4SAQ2WBAtLq-mJ/exec';
-const LS_KEY  = 'ankuram_v3';
+// ════════════════════════════════════════════════════════════
+//  ANKURAM LABS LABROSTER — STAFF PORTAL v5
+//  The server checks the PIN and sends back ONLY this person's
+//  own duty and leave data. Nothing is stored on the phone except
+//  the PIN for the open tab (cleared on Sign Out).
+// ════════════════════════════════════════════════════════════
 
-const DB = { employees:[], roster:[], leaveRequests:[], lockedRanges:[], staffLeaveBlocks:[] };
-const SHIFTS = {
-  A:{label:'Shift A',time:'07:00–16:00'},
-  B:{label:'Shift B',time:'14:00–23:00'},
-  C:{label:'Shift C',time:'22:00–07:00 (+1)'},
-  OFF:{label:'Day Off',time:'—'}
-};
+const API_URL = 'https://script.google.com/macros/s/AKfycbwXK_3NkrRf-48BcP4QuYWHqZvSGBJIe3vpwI4LuqYfVOjkIsYvNg4SAQ2WBAtLq-mJ/exec';
 
-let currentUser = null;
+// Remove copies of data left on this phone by older versions (they contained every staff PIN)
+['ankuram_v3','ankuram_v2','ankuram_labroster_v1','gasUrl','ankuram_shifts'].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });
 
-function today(){ return new Date().toISOString().split('T')[0]; }
-function fmtDate(d){ return d.toISOString().split('T')[0]; }
-function addDays(d,n){ const r=new Date(d); r.setDate(d.getDate()+n); return r; }
-function daysDiff(a,b){ return Math.round((new Date(b)-new Date(a))/86400000); }
-function getEmp(id){ return DB.employees.find(e=>e.id===id); }
+// ── Opened inside WhatsApp / Facebook / Instagram? Offer to switch to Chrome (Android) ──
+const UA=navigator.userAgent||'';
+const IS_ANDROID=/Android/i.test(UA);
+const IN_APP=/WhatsApp|FBAN|FBAV|Instagram|Line\/|Snapchat|; wv\)/i.test(UA);
+const CHROME_URL='intent://'+location.host+location.pathname+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(location.href)+';end';
+document.querySelectorAll('.chromeLink').forEach(a=>{
+  if(IS_ANDROID){ a.href=CHROME_URL; }
+  else { a.href=location.href; a.target='_blank'; a.textContent='Open in Safari / your browser'; }
+  if(IS_ANDROID && a.closest('#camFallback')) a.style.display='block';
+});
+if(IN_APP) document.querySelectorAll('.inapp').forEach(b=>b.style.display='block');
 
-function normDate(v){
-  if(!v||v==='') return '';
-  if(typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
-  try{ const d=new Date(v); if(!isNaN(d.getTime())) return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }catch(e){}
-  return String(v);
-}
+let PIN='';
+try{ PIN=sessionStorage.getItem('lr_staff')||''; }catch(e){}
+let D=null;
+let SERVER_OLD=false;        // data bundle from server
+let SHIFTS={};
 
-function parseSheets(data){
-  return {
-    employees:        (data.employees||[]).map(e=>({...e,joinDate:normDate(e.joinDate)})),
-    roster:           (data.roster||[]).map(r=>({...r,date:normDate(r.date)})),
-    leaveRequests:    (data.leaveRequests||[]).map(l=>({...l,leaveDate:normDate(l.leaveDate),submittedOn:normDate(l.submittedOn)})),
-    lockedRanges:     (data.lockedRanges||[]).map(l=>({...l,from:normDate(l.from),to:normDate(l.to)})),
-    staffLeaveBlocks: (data.staffBlocks||[]).map(b=>({...b,from:normDate(b.from),to:normDate(b.to)})),
-  };
-}
+function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function localISO(d){ d=d||new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function today(){ return localISO(); }
+function addDaysISO(ds,n){ const d=new Date(ds+'T00:00:00'); d.setDate(d.getDate()+n); return localISO(d); }
+function daysDiff(a,b){ return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/86400000); }
+function calcHours(a,b){ const [sh,sm]=a.split(':').map(Number),[eh,em]=b.split(':').map(Number); let m=(eh*60+em)-(sh*60+sm); if(m<=0)m+=1440; return Math.round(m/6)/10; }
+function myEntry(ds){ return D.roster.find(r=>r.date===ds); }
+function entryTime(e){ return (e.start&&e.end)?e.start+'–'+e.end:(SHIFTS[e.shift]?.time||'—'); }
+function entryHrs(e){ return (e.start&&e.end)?calcHours(e.start,e.end):(SHIFTS[e.shift]?.hrs||''); }
+function lockFor(ds){ return D.lockedRanges.find(r=>ds>=r.from&&ds<=(r.to||r.from)); }
+function blockedFor(ds){ return D.staffBlocks.some(b=>ds>=b.from&&ds<=(b.to||b.from)); }
+function onLeave(ds){ return D.approvedLeaves.includes(ds); }
+function colleague(id){ return D.colleagues.find(c=>c.id===id); }
+function setSync(t){ document.getElementById('syncBadge').textContent=t; }
 
-function applyToDB(fresh){
-  if(fresh.employees?.length)  DB.employees        = fresh.employees;
-  if(fresh.roster)             DB.roster           = fresh.roster;
-  if(fresh.leaveRequests)      DB.leaveRequests    = fresh.leaveRequests;
-  if(fresh.lockedRanges)       DB.lockedRanges     = fresh.lockedRanges;
-  if(fresh.staffLeaveBlocks)   DB.staffLeaveBlocks = fresh.staffLeaveBlocks;
-  cacheToLocal();
-}
-
-function cacheToLocal(){
-  try{ localStorage.setItem(LS_KEY, JSON.stringify({employees:DB.employees,roster:DB.roster,leaveRequests:DB.leaveRequests,lockedRanges:DB.lockedRanges,staffLeaveBlocks:DB.staffLeaveBlocks,ts:Date.now()})); }catch(e){}
-}
-
-function loadFromCache(){
+async function api(action, extra){
+  let r;
   try{
-    const raw=localStorage.getItem(LS_KEY); if(!raw) return false;
-    const d=JSON.parse(raw);
-    if(!d.employees?.length) return false;
-    DB.employees=d.employees; DB.roster=d.roster||[]; DB.leaveRequests=d.leaveRequests||[];
-    DB.lockedRanges=d.lockedRanges||[]; DB.staffLeaveBlocks=d.staffLeaveBlocks||[];
-    return true;
-  }catch(e){ return false; }
-}
-
-async function sheetsGet(){
-  const r=await fetch(GAS_URL+'?t='+Date.now());
-  const j=await r.json();
-  if(!j.ok) throw new Error(j.error||'Sheets error');
-  return parseSheets(j.data);
-}
-
-async function sheetsPost(payload){
-  const r=await fetch(GAS_URL,{method:'POST',body:JSON.stringify(payload),headers:{'Content-Type':'text/plain'}});
-  const j=await r.json();
-  if(!j.ok) throw new Error(j.error);
+    r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,pin:PIN},extra||{}))});
+  }catch(e){ throw new Error('Cannot reach the server. Check your internet and try again.'); }
+  let j; try{ j=await r.json(); }catch(e){ throw new Error('Server is busy. Please try again in a moment.'); }
+  if(!j.ok){ const err=new Error(j.error||'Server error'); err.auth=(j.auth===false); throw err; }
   return j;
 }
 
-function setSyncBadge(t){ const el=document.getElementById('syncBadge'); if(el) el.textContent=t; }
-
-function saveStaffGasUrl(){
-  const url=document.getElementById('staffGasInput')?.value?.trim();
-  if(!url||!url.startsWith('https://script.google.com')){ alert('Invalid URL'); return; }
-  localStorage.setItem('gasUrl',url); location.reload();
-}
-
-function isDateLocked(ds){
-  return DB.lockedRanges.some(r=>ds>=normDate(r.from)&&ds<=normDate(r.to));
+function applyBundle(j){
+  // Older server (before attendance) → fill in safe defaults instead of a blank page
+  SERVER_OLD = !('serverNow' in j);
+  j.attendance=j.attendance||[]; j.openAttendance=j.openAttendance||null; j.currentDuty=j.currentDuty||null; j.nextDuty=j.nextDuty||null;
+  j.approvedLeaves=j.approvedLeaves||[]; j.colleagueShifts=j.colleagueShifts||[]; j.staffBlocks=j.staffBlocks||[];
+  j.attendanceRules=j.attendanceRules||{requirePhoto:true,requireLocation:true};
+  D=j;
+  const s=j.settings;
+  SHIFTS={};
+  ['A','B','C'].forEach(k=>{ const c=s.shifts[k]; SHIFTS[k]={label:c.label,time:c.start+'–'+c.end,hrs:calcHours(c.start,c.end)}; });
+  SHIFTS.OFF={label:'Day Off',time:'—',hrs:0};
+  document.querySelectorAll('.labNameTxt').forEach(el=>el.textContent=s.labName);
+  document.getElementById('staffBadge').textContent=j.me.name;
 }
 
 // ── LOGIN ──
-function doLogin(){
-  const pin = document.getElementById('loginPin').value.trim();
-  const err = document.getElementById('loginErr');
+async function doLogin(){
+  const pin=document.getElementById('loginPin').value.trim();
+  const err=document.getElementById('loginErr'), btn=document.getElementById('loginBtn');
   err.style.display='none';
-  if(!pin){ return; }
-  if(pin==='0000'){ window.location.href='admin.html'; return; }
-
-  // If no employees loaded yet — data still loading
-  if(DB.employees.length===0){
-    err.textContent='⏳ Still loading staff data… please wait a moment and try again.';
-    err.style.display='block';
-    // Auto-retry after 2 seconds
-    setTimeout(()=>{ err.style.display='none'; }, 3000);
-    return;
-  }
-
-  const emp = DB.employees.find(e=> String(e.pin).trim()===String(pin).trim());
-  if(!emp){
-    err.textContent='Incorrect PIN. Please try again. ('+DB.employees.length+' staff loaded)';
-    err.style.display='block';
-    return;
-  }
-  currentUser=emp;
-  document.getElementById('loginScreen').style.display='none';
-  document.getElementById('appShell').style.display='block';
-  document.getElementById('staffBadge').textContent=emp.name;
-  renderDuty();
+  if(!/^\d{4}$/.test(pin)){ err.textContent='Enter your 4-digit PIN.'; err.style.display='block'; return; }
+  btn.disabled=true; btn.textContent='⏳ Signing in…';
+  PIN=pin;
+  try{
+    const j=await api('staffLogin');
+    try{ sessionStorage.setItem('lr_staff',pin); }catch(e){}
+    enterApp(j);
+  }catch(e){
+    PIN=''; err.textContent=e.message==='Incorrect PIN'?'Incorrect PIN. Please try again.':e.message; err.style.display='block';
+  }finally{ btn.disabled=false; btn.textContent='Sign In'; }
 }
-
 document.getElementById('loginPin').addEventListener('keyup',e=>{ if(e.key==='Enter') doLogin(); });
 
-function logout(){
-  currentUser=null;
+let pollTimer=null;
+function enterApp(j){
+  applyBundle(j);
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('appShell').style.display='block';
+  document.getElementById('loginPin').value='';
+  setSync('☁ Live');
+  switchTab('duty');
+  if(!pollTimer){
+    pollTimer=setInterval(()=>{ if(!document.hidden) refresh(); },60000);
+    document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refresh(); });
+  }
+}
+
+let refreshing=false;
+async function refresh(){
+  if(!PIN||refreshing) return;
+  refreshing=true;
+  try{
+    applyBundle(await api('staffData'));
+    setSync('☁ '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}));
+    const v=document.querySelector('.view.active')?.id;
+    if(v==='view-duty' && !document.getElementById('camOv').classList.contains('open')) renderDuty();
+    if(v==='view-att') renderAttHistory();
+    if(v==='view-requests') renderMyRequests();
+    if(v==='view-profile') renderProfile();
+    // the leave form is not redrawn, so typing is never interrupted
+  }catch(e){
+    if(e.auth){ logout(e.message); } else setSync('⚠ Offline');
+  }finally{ refreshing=false; }
+}
+
+function logout(msg){
+  PIN=''; D=null;
+  try{ sessionStorage.removeItem('lr_staff'); }catch(e){}
   document.getElementById('loginScreen').style.display='flex';
   document.getElementById('appShell').style.display='none';
-  document.getElementById('loginPin').value='';
-  document.getElementById('loginErr').style.display='none';
-  switchTab('duty');
+  ['view-duty','view-att','view-leave','view-requests','view-profile'].forEach(id=>document.getElementById(id).innerHTML='');
+  const err=document.getElementById('loginErr');
+  if(msg && typeof msg==='string'){ err.textContent=msg; err.style.display='block'; } else err.style.display='none';
 }
 
 // ── TABS ──
 function switchTab(v){
   document.querySelectorAll('.view').forEach(e=>e.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('active',e.dataset.t===v));
   document.getElementById('view-'+v).classList.add('active');
-  const idx={duty:0,leave:1,requests:2,profile:3}[v];
-  document.querySelectorAll('.tab')[idx]?.classList.add('active');
-  if(v==='duty')     renderDuty();
-  if(v==='leave')    renderLeaveForm();
-  if(v==='requests') renderMyRequests();
-  if(v==='profile')  renderProfile();
+  ({duty:renderDuty,att:renderAttHistory,leave:renderLeaveForm,requests:renderMyRequests,profile:renderProfile})[v]();
 }
 
 // ── MY DUTY ──
 function renderDuty(){
-  if(!currentUser) return;
-  const tod=today();
-  const todEntry=DB.roster.find(r=>r.empId===currentUser.id&&r.date===tod);
-  let html='';
-  if(!todEntry||todEntry.shift==='OFF'){
+  const tod=today(), e=myEntry(tod);
+  let html=attCardHtml();
+  if(onLeave(tod)){
+    html+=`<div class="off-card"><div style="font-size:26px;margin-bottom:7px">🏖</div><div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--txt)">On Leave Today</div><div style="font-size:12px;margin-top:5px">Your leave for today is approved.</div></div>`;
+  } else if(!e||e.shift==='OFF'){
     html+=`<div class="off-card"><div style="font-size:26px;margin-bottom:7px">🌙</div><div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--txt)">Day Off Today</div><div style="font-size:12px;margin-top:5px">No shift scheduled today.</div></div>`;
   } else {
-    const sh=SHIFTS[todEntry.shift]||SHIFTS.A;
+    const sh=SHIFTS[e.shift]||{label:e.shift,time:'—',hrs:''};
     html+=`<div class="today-card">
       <div class="today-label">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</div>
-      <div class="today-shift">Shift ${todEntry.shift}</div>
-      <div class="today-time">${sh.time} · 9 hrs</div>
-      <div style="font-size:13px;color:var(--txt2);margin-top:7px">📍 ${todEntry.site||'Main Lab'}</div>
-      ${isDateLocked(tod)?'<div style="margin-top:7px;font-size:12px;color:var(--red)">🔒 Leave locked today</div>':''}
+      <div class="today-shift">${esc(sh.label)}</div>
+      <div class="today-time">${esc(entryTime(e))} · ${entryHrs(e)} hrs</div>
+      <div style="font-size:13px;color:var(--txt2);margin-top:7px">📍 ${esc(e.site||'Main Lab')}</div>
+      ${e.notes?`<div style="font-size:12px;color:var(--yellow);margin-top:6px">📝 ${esc(e.notes)}</div>`:''}
     </div>`;
   }
-  const dayNames=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  html+='<div class="week-lbl">This week</div><div class="week-strip">';
+  const dn=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  html+='<div class="week-lbl">Next 7 days</div><div class="week-strip">';
   for(let i=0;i<7;i++){
-    const dt=new Date(); dt.setDate(new Date().getDate()+i);
-    const ds=fmtDate(dt);
-    const entry=DB.roster.find(r=>r.empId===currentUser.id&&r.date===ds);
-    const sh=entry?.shift||'—';
-    html+=`<div class="wday${ds===tod?' today-wday':''}${isDateLocked(ds)?' locked-wday':''}">
-      <div class="wd-name">${dayNames[dt.getDay()]}</div>
-      <div class="wd-num">${dt.getDate()}</div>
-      <div class="ws-tag ${sh}">${sh}</div>
-      ${isDateLocked(ds)?'<div style="font-size:8px;color:var(--red)">🔒</div>':''}
-    </div>`;
+    const ds=addDaysISO(tod,i), dt=new Date(ds+'T00:00:00'), en=myEntry(ds);
+    const tag=onLeave(ds)?'<div class="ws-tag OFF">Leave</div>':`<div class="ws-tag ${esc(en?.shift||'')}">${esc(en?.shift||'—')}</div>`;
+    html+=`<div class="wday${i===0?' today-wday':''}${lockFor(ds)?' locked-wday':''}">
+      <div class="wd-name">${dn[dt.getDay()]}</div><div class="wd-num">${dt.getDate()}</div>${tag}
+      ${lockFor(ds)?'<div style="font-size:8px;color:var(--red)">🔒</div>':''}</div>`;
   }
   html+='</div>';
-  const upcoming=[];
-  for(let i=1;i<=14;i++){
-    const dt=new Date(); dt.setDate(new Date().getDate()+i);
-    const ds=fmtDate(dt);
-    const entry=DB.roster.find(r=>r.empId===currentUser.id&&r.date===ds);
-    if(entry&&entry.shift!=='OFF') upcoming.push({ds,entry,locked:isDateLocked(ds)});
-  }
-  if(upcoming.length){
-    html+='<div class="week-lbl" style="margin-top:4px">Upcoming shifts</div>';
-    upcoming.forEach(u=>{
-      const sh=SHIFTS[u.entry.shift]||SHIFTS.A;
-      html+=`<div class="up-item${u.locked?' locked-item':''}">
-        <span class="ws-tag ${u.entry.shift}">${u.entry.shift}</span>
-        <div style="flex:1"><div style="font-size:13px;font-weight:500">${new Date(u.ds+'T00:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'})}</div>
-        <div style="font-size:11px;color:var(--txt2);font-family:'DM Mono',monospace">${sh.time}</div></div>
-        <div style="font-size:11px;color:var(--txt2)">📍 ${u.entry.site||'Main Lab'}</div>
-        ${u.locked?'<span style="font-size:11px;color:var(--red)">🔒</span>':''}
-      </div>`;
-    });
+  const up=[];
+  for(let i=1;i<=30;i++){ const ds=addDaysISO(tod,i), en=myEntry(ds); if(en&&en.shift!=='OFF') up.push({ds,en}); }
+  if(up.length){
+    html+='<div class="week-lbl" style="margin-top:4px">Upcoming shifts (30 days)</div>';
+    up.forEach(u=>{ const sh=SHIFTS[u.en.shift]||{time:'—'}, lv=onLeave(u.ds);
+      html+=`<div class="up-item${lockFor(u.ds)?' locked-item':''}" ${lv?'style="opacity:.55"':''}>
+        <span class="ws-tag ${esc(u.en.shift)}">${esc(u.en.shift)}</span>
+        <div style="flex:1"><div style="font-size:13px;font-weight:500">${new Date(u.ds+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}${lv?' · on leave':''}</div>
+        <div style="font-size:11px;color:var(--txt2);font-family:'DM Mono',monospace">${esc(entryTime(u.en))}</div></div>
+        <div style="font-size:11px;color:var(--txt2)">📍 ${esc(u.en.site||'Main Lab')}</div>
+        ${lockFor(u.ds)?'<span style="font-size:11px;color:var(--red)">🔒</span>':''}</div>`; });
+  } else {
+    html+='<div class="empty" style="padding:20px">No upcoming shifts assigned yet.</div>';
   }
   document.getElementById('view-duty').innerHTML=html;
 }
 
 // ── LEAVE FORM ──
 function renderLeaveForm(){
-  const minDate=fmtDate(addDays(new Date(),3));
-  const replOptions=DB.employees.filter(e=>e.id!==currentUser?.id).map(e=>`<option value="${e.id}">${e.name} (${e.dept})</option>`).join('');
+  const adv=D.settings.advanceDays, minDate=addDaysISO(today(),adv);
+  const opts=[...D.colleagues].sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<option value="${esc(c.id)}">${esc(c.name)} (${esc(c.dept)})</option>`).join('');
   document.getElementById('view-leave').innerHTML=`
     <div class="leave-form">
       <div class="lf-title">Apply for Leave</div>
-      <div class="lf-sub">Minimum <b>3 days advance notice</b>. You must propose a replacement.</div>
+      <div class="lf-sub">Minimum <b>${adv} day${adv===1?'':'s'} advance notice</b>. You must propose a replacement.</div>
       <div id="lv-err" class="err-box"></div>
       <div id="lv-ok" class="ok-box"></div>
-      <div id="lv-warn" class="warn-box"></div>
       <div class="fr">
         <div class="fg"><label class="fl">Leave Date</label><input class="fc" type="date" id="lv-date" min="${minDate}" onchange="onLeaveDateChange()"></div>
         <div class="fg"><label class="fl">Your Shift</label><input class="fc" id="lv-shift" readonly style="cursor:default;background:var(--bg);color:var(--txt2)"></div>
       </div>
-      <div id="lv-lock" class="err-box" style="margin-bottom:9px"></div>
+      <div id="lv-lock" class="err-box"></div>
       <div class="fg"><label class="fl">Replacement Colleague</label>
-        <select class="fc" id="lv-repl" onchange="showReplShift()"><option value="">— Select —</option>${replOptions}</select>
-      </div>
+        <select class="fc" id="lv-repl" onchange="showReplShift()"><option value="">— Select —</option>${opts}</select></div>
       <div id="lv-repl-info" style="font-size:12px;color:var(--txt2);margin-top:-5px;margin-bottom:10px;display:none"></div>
-      <div class="fg"><label class="fl">Reason</label><input class="fc" id="lv-reason" placeholder="e.g. Medical, Family…"></div>
-      <div class="info-box">📌 Admin sees your request immediately. Check status in "My Requests".</div>
+      <div class="fg"><label class="fl">Reason</label><input class="fc" id="lv-reason" maxlength="200" placeholder="e.g. Medical, Family…"></div>
+      <div class="info-box">📌 Your request goes straight to the admin. Check its status under “Requests”.</div>
       <button class="sub-btn" id="lv-btn" onclick="submitLeave()">Submit Leave Request</button>
     </div>`;
 }
 
 function onLeaveDateChange(){
-  const ds=document.getElementById('lv-date')?.value; if(!ds) return;
-  const w=document.getElementById('lv-warn');
-  if(daysDiff(today(),ds)<3){ w.textContent='⏰ Must be at least 3 days in advance.'; w.style.display='block'; } else w.style.display='none';
-  const lk=document.getElementById('lv-lock');
-  if(isDateLocked(ds)){ const r=DB.lockedRanges.find(r=>ds>=normDate(r.from)&&ds<=normDate(r.to)); lk.textContent='🔒 Leave not allowed. Reason: '+(r?.reason||'Admin restriction'); lk.style.display='block'; } else lk.style.display='none';
-  const entry=DB.roster.find(r=>r.empId===currentUser?.id&&r.date===ds);
-  const sf=document.getElementById('lv-shift'); if(sf) sf.value=entry?`Shift ${entry.shift} (${SHIFTS[entry.shift]?.time||''})`:'No shift assigned';
+  const ds=document.getElementById('lv-date').value, lk=document.getElementById('lv-lock'); if(!ds) return;
+  const adv=D.settings.advanceDays, l=lockFor(ds);
+  let msg='';
+  if(daysDiff(today(),ds)<adv) msg='⏰ Leave must be applied at least '+adv+' days in advance.';
+  else if(l) msg='🔒 Leave is not allowed on this date'+(l.reason?' — '+l.reason:'')+'.';
+  else if(blockedFor(ds)) msg='🚫 Admin has blocked leave for you on this date.';
+  lk.textContent=msg; lk.style.display=msg?'block':'none';
+  document.getElementById('lv-btn').disabled=!!msg;
+  const e=myEntry(ds);
+  document.getElementById('lv-shift').value=e?(e.shift==='OFF'?'Day Off':(SHIFTS[e.shift]?.label||e.shift)+' ('+entryTime(e)+')'):'No shift assigned';
   showReplShift();
 }
 
 function showReplShift(){
-  const ds=document.getElementById('lv-date')?.value;
-  const replId=document.getElementById('lv-repl')?.value;
-  const info=document.getElementById('lv-repl-info'); if(!info) return;
-  if(!ds||!replId){ info.style.display='none'; return; }
-  const replEntry=DB.roster.find(r=>r.empId===replId&&r.date===ds);
+  const ds=document.getElementById('lv-date').value, id=document.getElementById('lv-repl').value, info=document.getElementById('lv-repl-info');
+  if(!ds||!id){ info.style.display='none'; return; }
+  const c=colleague(id), s=D.colleagueShifts.find(x=>x.empId===id&&x.date===ds);
   info.style.display='block';
-  if(replEntry){ info.textContent=`ℹ ${getEmp(replId)?.name}: ${replEntry.shift==='OFF'?'Day Off':SHIFTS[replEntry.shift]?.time||''}`; info.style.color=replEntry.shift==='OFF'?'var(--acc)':'var(--orange)'; }
-  else { info.textContent=`ℹ ${getEmp(replId)?.name}: No shift assigned that day`; info.style.color='var(--txt2)'; }
+  if(s){ info.textContent='ℹ '+c.name+': '+(s.shift==='OFF'?'Day Off':(SHIFTS[s.shift]?.label||s.shift)+' '+(SHIFTS[s.shift]?.time||'')); info.style.color=s.shift==='OFF'?'var(--acc)':'var(--orange)'; }
+  else { info.textContent='ℹ '+c.name+': no shift assigned that day'; info.style.color='var(--txt2)'; }
 }
 
 async function submitLeave(){
-  const ds=document.getElementById('lv-date')?.value;
-  const replId=document.getElementById('lv-repl')?.value;
-  const reason=document.getElementById('lv-reason')?.value?.trim();
-  const errEl=document.getElementById('lv-err');
-  const okEl=document.getElementById('lv-ok');
-  const btn=document.getElementById('lv-btn');
+  const ds=document.getElementById('lv-date').value, repl=document.getElementById('lv-repl').value, reason=document.getElementById('lv-reason').value.trim();
+  const errEl=document.getElementById('lv-err'), okEl=document.getElementById('lv-ok'), btn=document.getElementById('lv-btn');
   errEl.style.display='none'; okEl.style.display='none';
-  const showErr=msg=>{ errEl.textContent=msg; errEl.style.display='block'; };
-  if(!ds){ showErr('Select a leave date.'); return; }
-  if(!replId){ showErr('Select a replacement colleague.'); return; }
-  if(!reason){ showErr('Enter a reason.'); return; }
-  if(daysDiff(today(),ds)<3){ showErr('Must be at least 3 days in advance.'); return; }
-  btn.disabled=true; btn.textContent='⏳ Verifying…';
-  let freshLocks=DB.lockedRanges, freshBlocks=DB.staffLeaveBlocks, freshLeaves=DB.leaveRequests;
-  if(GAS_URL){ try{ const f=await sheetsGet(); applyToDB(f); freshLocks=DB.lockedRanges; freshBlocks=DB.staffLeaveBlocks; freshLeaves=DB.leaveRequests; }catch(e){} }
-  btn.disabled=false; btn.textContent='Submit Leave Request';
-  if(freshBlocks.some(b=>b.empId===currentUser.id&&ds>=normDate(b.from)&&ds<=normDate(b.to))){ showErr('🚫 You are specifically blocked from leave on this date.'); return; }
-  if(freshLocks.some(r=>ds>=normDate(r.from)&&ds<=normDate(r.to))){ const r=freshLocks.find(r=>ds>=normDate(r.from)&&ds<=normDate(r.to)); showErr('🔒 Leave not allowed on '+ds+'. Reason: '+(r?.reason||'Admin restriction')); return; }
-  if(freshLeaves.find(r=>r.empId===currentUser.id&&r.leaveDate===ds&&r.status!=='rejected')){ showErr('You already have a request for this date.'); return; }
-  const newLR={id:'LR'+Date.now(),empId:currentUser.id,leaveDate:ds,reason,replacementEmpId:replId,status:'pending',submittedOn:today(),adminNote:''};
-  DB.leaveRequests.push(newLR); cacheToLocal();
-  if(GAS_URL){
-    btn.disabled=true; btn.textContent='⏳ Submitting…';
-    try{ await sheetsPost({action:'append',sheet:'leaveRequests',row:newLR}); okEl.textContent='✅ Leave request submitted! Admin will review shortly.'; }
-    catch(e){ okEl.textContent='✅ Saved locally. Will sync when connection is restored.'; }
+  const showErr=m=>{ errEl.textContent=m; errEl.style.display='block'; };
+  if(!ds) return showErr('Select a leave date.');
+  if(!repl) return showErr('Select a replacement colleague.');
+  if(!reason) return showErr('Enter a reason.');
+  btn.disabled=true; btn.textContent='⏳ Submitting…';
+  try{
+    const j=await api('staffSubmitLeave',{leaveDate:ds,replacementEmpId:repl,reason});
+    applyBundle(j);
+    renderLeaveForm();
+    const ok=document.getElementById('lv-ok'); ok.textContent='✅ Leave request for '+ds+' submitted. Admin will review it.'; ok.style.display='block';
+  }catch(e){
+    if(e.auth) return logout(e.message);
+    showErr(e.message);
     btn.disabled=false; btn.textContent='Submit Leave Request';
-  } else {
-    okEl.style.color='var(--orange)'; okEl.textContent='⚠ Saved on this device only. Ask admin to connect Google Sheets.';
   }
-  okEl.style.display='block';
-  document.getElementById('lv-date').value=''; document.getElementById('lv-repl').value=''; document.getElementById('lv-reason').value='';
-  document.getElementById('lv-shift').value=''; document.getElementById('lv-warn').style.display='none'; document.getElementById('lv-lock').style.display='none';
 }
 
 // ── MY REQUESTS ──
 function renderMyRequests(){
-  if(!currentUser) return;
-  const reqs=DB.leaveRequests.filter(r=>r.empId===currentUser.id).sort((a,b)=>a.submittedOn<b.submittedOn?1:-1);
+  const reqs=[...D.leaveRequests].sort((a,b)=>a.leaveDate<b.leaveDate?1:-1);
   if(!reqs.length){ document.getElementById('view-requests').innerHTML='<div class="empty"><div style="font-size:28px;margin-bottom:8px">📭</div>No leave requests yet.</div>'; return; }
-  let html='';
-  reqs.forEach(lr=>{
-    const repl=getEmp(lr.replacementEmpId);
-    const rEntry=DB.roster.find(r=>r.empId===currentUser.id&&r.date===lr.leaveDate);
-    const bc=lr.status==='approved'?'ba':lr.status==='rejected'?'br':'bp';
-    html+=`<div class="req-card">
-      <div class="req-top"><div><div class="req-date">${lr.leaveDate}</div><div class="req-sub">Submitted: ${lr.submittedOn}</div></div><span class="${bc}">${lr.status.toUpperCase()}</span></div>
+  document.getElementById('view-requests').innerHTML=reqs.map(lr=>{
+    const e=myEntry(lr.leaveDate), bc=lr.status==='approved'?'ba':lr.status==='rejected'?'br':'bp';
+    return `<div class="req-card">
+      <div class="req-top"><div><div class="req-date">${esc(lr.leaveDate)}</div><div class="req-sub">Submitted: ${esc(lr.submittedOn)}</div></div><span class="${bc}">${esc(String(lr.status).toUpperCase())}</span></div>
       <div class="req-grid">
-        <div class="ri"><div class="ri-l">Shift</div><div class="ri-v">${rEntry?'Shift '+rEntry.shift:'—'}</div></div>
-        <div class="ri"><div class="ri-l">Replacement</div><div class="ri-v">${repl?.name||'—'}</div></div>
-        <div class="ri"><div class="ri-l">Reason</div><div class="ri-v">${lr.reason||'—'}</div></div>
+        <div class="ri"><div class="ri-l">Shift</div><div class="ri-v">${e?esc(e.shift==='OFF'?'Off':'Shift '+e.shift):'—'}</div></div>
+        <div class="ri"><div class="ri-l">Replacement</div><div class="ri-v">${esc(colleague(lr.replacementEmpId)?.name||'—')}</div></div>
+        <div class="ri"><div class="ri-l">Reason</div><div class="ri-v">${esc(lr.reason||'—')}</div></div>
       </div>
-      ${lr.adminNote?`<div class="anote">📌 Admin: ${lr.adminNote}</div>`:''}
-    </div>`;
-  });
-  document.getElementById('view-requests').innerHTML=html;
+      ${lr.adminNote?`<div class="anote">📌 Admin: ${esc(lr.adminNote)}</div>`:''}
+    </div>`; }).join('');
 }
 
 // ── PROFILE ──
 function renderProfile(){
-  if(!currentUser) return;
-  const initials=currentUser.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
-  const todEntry=DB.roster.find(r=>r.empId===currentUser.id&&r.date===today());
-  const myReqs=DB.leaveRequests.filter(r=>r.empId===currentUser.id);
+  const m=D.me, initials=m.name.split(' ').filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const e=myEntry(today());
+  const box=(l,v,mono)=>`<div class="pgi"><div class="pgl">${l}</div><div class="pgv"${mono?' style="font-family:\'DM Mono\',monospace"':''}>${esc(v)}</div></div>`;
   document.getElementById('view-profile').innerHTML=`<div class="profile-card">
-    <div class="profile-top"><div class="pav">${initials}</div><div><div class="pname">${currentUser.name}</div><div class="prole">${currentUser.role} · ${currentUser.dept}</div></div></div>
+    <div class="profile-top"><div class="pav">${esc(initials)}</div><div><div class="pname">${esc(m.name)}</div><div class="prole">${esc(m.role)} · ${esc(m.dept)}</div></div></div>
     <div class="pgrid">
-      <div class="pgi"><div class="pgl">Employee ID</div><div class="pgv" style="font-family:'DM Mono',monospace">${currentUser.id}</div></div>
-      <div class="pgi"><div class="pgl">Contact</div><div class="pgv">${currentUser.contact||'—'}</div></div>
-      <div class="pgi"><div class="pgl">Today's Shift</div><div class="pgv">${todEntry&&todEntry.shift!=='OFF'?'Shift '+todEntry.shift:'Day Off'}</div></div>
-      <div class="pgi"><div class="pgl">Preferred Shift</div><div class="pgv">Shift ${currentUser.preferredShift||'—'}</div></div>
-      <div class="pgi"><div class="pgl">Total Requests</div><div class="pgv">${myReqs.length}</div></div>
-      <div class="pgi"><div class="pgl">Approved</div><div class="pgv">${myReqs.filter(r=>r.status==='approved').length}</div></div>
-      <div class="pgi"><div class="pgl">Join Date</div><div class="pgv">${currentUser.joinDate||'—'}</div></div>
-      <div class="pgi"><div class="pgl">Department</div><div class="pgv">${currentUser.dept}</div></div>
-    </div></div>`;
+      ${box('Employee ID',m.id,true)}${box('Contact',m.contact||'—')}
+      ${box("Today's Shift",e&&e.shift!=='OFF'&&!onLeave(today())?(SHIFTS[e.shift]?.label||e.shift):'Off')}${box('Preferred Shift',SHIFTS[m.preferredShift]?.label||m.preferredShift||'—')}
+      ${box('Total Requests',D.leaveRequests.length)}${box('Approved',D.leaveRequests.filter(r=>r.status==='approved').length)}
+      ${box('Join Date',m.joinDate||'—')}${box('Department',m.dept)}
+      ${box('Employment',m.empType||'Full time')}${box('Contract Hours',m.hoursTarget?m.hoursTarget+' h per '+(m.hoursPeriod==='month'?'month':'week'):'—')}
+    </div>
+    <div style="font-size:11px;color:var(--txt3);margin-top:12px">To change your PIN or details, ask the admin.</div></div>`;
 }
 
-// ── INIT ──
-(async()=>{
-  const diag = document.getElementById('diagBox');
-  const showDiag = (lines) => { if(diag){ diag.style.display='block'; diag.innerHTML=lines.join('<br>'); } };
+// ── ATTENDANCE ──
+function fmMin(m){ m=Math.abs(Math.round(+m||0)); return m>=60?Math.floor(m/60)+'h '+(m%60)+'m':m+'m'; }
+function stBadge(st,mins){
+  if(!st) return '';
+  const t={'on-time':'On time',late:'Late '+fmMin(mins),early:'Early '+fmMin(mins),'early-leave':'Left early '+fmMin(mins),overtime:'Overtime '+fmMin(mins),unscheduled:'Extra duty'}[st]||st;
+  return `<span class="ab ${esc(st)}">${esc(t)}</span>`;
+}
+function geoBadge(site,dist,geo){
+  if(geo==='inside') return `<span class="ab inside">📍 ${esc(site)}</span>`;
+  if(geo==='outside') return `<span class="ab outside">⚠ ${esc(dist>=1000?(dist/1000).toFixed(1)+' km':dist+' m')} from ${esc(site)}</span>`;
+  if(geo==='manual') return '<span class="ab manual">✍ Entered by admin</span>';
+  if(geo==='no-location') return '<span class="ab no-location">No location</span>';
+  if(geo==='no-sites') return '<span class="ab no-sites">📍 Location recorded</span>';
+  return '';
+}
+function dutyLine(d){ return esc((SHIFTS[d.shift]?.label||'Shift '+d.shift)+' · '+d.start+'–'+d.end+(d.site?' · '+d.site:'')); }
 
-  if(!GAS_URL){
-    const b=document.getElementById('gasSetupBanner'); if(b) b.style.display='block';
-    showDiag(['❌ No server URL configured','Paste your Google Sheets URL above']);
+function attCardHtml(){
+  if(SERVER_OLD) return '<div class="att-card"><div class="att-k">Attendance</div><div class="cam-line" style="color:var(--orange)">⚠ Attendance is not switched on yet. Please tell the admin: the Google Apps Script needs to be updated to v5.1.</div></div>';
+  const o=D.openAttendance, c=D.currentDuty, n=D.nextDuty;
+  if(o){
+    return `<div class="att-card in"><div class="att-k">On duty</div>
+      <div class="att-big">✅ Checked in at ${esc(o.inTime.slice(11))}</div>
+      <div>${stBadge(o.inStatus,o.inMins)} ${geoBadge(o.inSite,o.inDist,o.inGeo)}</div>
+      ${o.shift?`<div class="cam-line" style="margin-top:6px">Duty ends at <b>${esc(o.schedEnd)}</b></div>`:''}
+      <button class="att-btn out" onclick="startCapture('out')">Check Out</button></div>`;
   }
+  if(c){
+    const m=Math.round((Date.now()-c.sMs)/60000);
+    const when=m<0?'Starts in '+fmMin(-m):'Started '+fmMin(m)+' ago';
+    return `<div class="att-card due"><div class="att-k">Your duty now</div>
+      <div class="att-big">${dutyLine(c)}</div>
+      <div class="cam-line">${when}</div>
+      <button class="att-btn go" onclick="startCapture('in')">Check In</button></div>`;
+  }
+  const doneToday=D.attendance.filter(a=>a.dutyDate===today()&&a.outTime);
+  let html='<div class="att-card"><div class="att-k">Attendance</div>';
+  if(doneToday.length){
+    const a=doneToday[doneToday.length-1];
+    html+=`<div class="att-big" style="font-size:16px">✓ Done for today</div><div class="cam-line">In ${esc(a.inTime.slice(11))} ${stBadge(a.inStatus,a.inMins)} · Out ${esc(a.outTime.slice(11))} ${stBadge(a.outStatus,a.outMins)}</div>`;
+  } else html+='<div class="cam-line">No duty to check in for right now.</div>';
+  if(n) html+=`<div class="cam-line">Next duty: <b>${new Date(n.sMs).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}</b> · ${dutyLine(n)}</div>`;
+  html+=`<button class="att-btn ghost" onclick="startCapture('in',true)">Check in for extra duty (not on roster)</button></div>`;
+  return html;
+}
 
-  const loginBtn = document.getElementById('loginBtnEl');
-  const setLoginStatus = (msg, ready) => {
-    if(loginBtn){ loginBtn.textContent = ready ? 'Sign In' : msg; loginBtn.disabled = !ready; }
-  };
+function renderAttHistory(){
+  const tod=today(), items=[];
+  D.attendance.forEach(a=>items.push({ds:a.dutyDate,a}));
+  for(let i=1;i<=30;i++){
+    const ds=addDaysISO(tod,-i), e=myEntry(ds);
+    if(e&&e.shift!=='OFF'&&!D.attendance.some(a=>a.dutyDate===ds)) items.push({ds,e,missing:true});
+  }
+  items.sort((x,y)=>x.ds<y.ds?1:x.ds>y.ds?-1:(y.a?.inTime||'').localeCompare(x.a?.inTime||''));
+  const A=D.attendance.filter(a=>a.dutyDate>=addDaysISO(tod,-30));
+  const late=A.filter(a=>a.inStatus==='late').length, early=A.filter(a=>a.outStatus==='early-leave').length;
+  const absent=items.filter(x=>x.missing&&!onLeave(x.ds)).length;
+  let html=`<div class="pgrid" style="margin-bottom:12px">
+    <div class="pgi"><div class="pgl">Days present (30d)</div><div class="pgv" style="font-size:18px">${A.filter(a=>a.inTime).length}</div></div>
+    <div class="pgi"><div class="pgl">Late arrivals</div><div class="pgv" style="font-size:18px;color:${late?'var(--red)':'inherit'}">${late}</div></div>
+    <div class="pgi"><div class="pgl">Left early</div><div class="pgv" style="font-size:18px">${early}</div></div>
+    <div class="pgi"><div class="pgl">Missed check-in</div><div class="pgv" style="font-size:18px;color:${absent?'var(--red)':'inherit'}">${absent}</div></div></div>`;
+  if(!items.length) html+='<div class="empty">No attendance yet.</div>';
+  items.forEach(x=>{
+    const dl=new Date(x.ds+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+    if(x.missing){
+      html+=`<div class="hist"><div style="display:flex;justify-content:space-between"><b>${dl}</b><span>${onLeave(x.ds)?'<span class="ab leave">On leave</span>':'<span class="ab absent">No check-in</span>'}</span></div>
+        <div class="cam-line">Shift ${esc(x.e.shift)} · ${esc(entryTime(x.e))}</div></div>`;
+      return;
+    }
+    const a=x.a;
+    html+=`<div class="hist"><div style="display:flex;justify-content:space-between"><b>${dl}</b><span class="cam-line" style="margin:0">${a.shift?'Shift '+esc(a.shift)+' · '+esc(a.schedStart+'–'+a.schedEnd):'Extra duty'}</span></div>
+      <div class="cam-line">In <b>${esc(a.inTime.slice(11))}</b> ${stBadge(a.inStatus,a.inMins)} ${geoBadge(a.inSite,a.inDist,a.inGeo)}</div>
+      <div class="cam-line">${a.outTime?`Out <b>${esc(a.outTime.slice(11))}</b> ${stBadge(a.outStatus,a.outMins)} ${geoBadge(a.outSite,a.outDist,a.outGeo)} · worked ${fmMin(a.workedMins)}`:(a.dutyDate>=addDaysISO(tod,-1)?'<span class="ab waiting">Not checked out yet</span>':'<span class="ab absent">No check-out</span>')}</div>
+      ${a.note?`<div class="cam-line" style="color:var(--txt3)">${esc(a.note)}</div>`:''}</div>`;
+  });
+  document.getElementById('view-att').innerHTML=html;
+}
 
-  const hasCached = loadFromCache();
-  showDiag([
-    '🔗 Server: '+(GAS_URL ? '✅ URL saved' : '❌ No URL'),
-    '💾 Cache: '+(hasCached ? '✅ '+DB.employees.length+' staff' : '❌ Empty'),
-    '⏳ Loading from server…'
-  ]);
-
-  if(!hasCached){ setLoginStatus('⏳ Loading staff data…', false); }
-
-  if(GAS_URL){
-    setSyncBadge('🔄');
+// ── Selfie + location capture ──
+let CAP={};
+function startCapture(kind,unscheduled){
+  if(unscheduled && !confirm('You have no duty on the roster right now. Check in for extra duty?')) return;
+  CAP={kind,unscheduled:!!unscheduled,photo:null,loc:null,locErr:null,stream:null,busy:false};
+  document.getElementById('camTitle').textContent=kind==='in'?'Check In':'Check Out';
+  const c=D.currentDuty, o=D.openAttendance;
+  document.getElementById('camDuty').innerHTML = kind==='in' ? (c?dutyLine(c):'Extra duty') : (o&&o.shift?'Duty ends at '+esc(o.schedEnd):'');
+  document.getElementById('camErr').style.display='none';
+  document.getElementById('camOv').classList.add('open');
+  const v=document.getElementById('camVideo'); v.srcObject=null;
+  showCamState('live');
+  getLocation(); startCamera();
+}
+function showCamState(st){
+  document.getElementById('camVideo').style.display=st==='live'?'block':'none';
+  document.getElementById('camSnap').style.display=st==='live'?'block':'none';
+  document.getElementById('camPreview').style.display=st==='preview'?'block':'none';
+  document.getElementById('camRetake').style.display=st==='preview'?'block':'none';
+  document.getElementById('camFallback').style.display=st==='fallback'?'block':'none';
+  document.getElementById('camFrame').style.display=st==='fallback'?'none':'block';
+  updSubmit();
+}
+function getLocation(){
+  CAP.loc=null; CAP.locErr=null; updLoc();
+  if(!navigator.geolocation){ CAP.locErr='This browser cannot share location. Open the link in Chrome.'; updLoc(); return; }
+  navigator.geolocation.getCurrentPosition(
+    p=>{ CAP.loc={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy}; updLoc(); },
+    e=>{ CAP.locErr=e.code===1?'Location permission is blocked. Tap the 🔒 icon next to the web address → Permissions → Location → Allow, then try again.':'Could not get your location. Turn on GPS / Location and try again.'; updLoc(); },
+    {enableHighAccuracy:true,timeout:20000,maximumAge:30000});
+}
+function updLoc(){
+  const el=document.getElementById('camLoc');
+  if(CAP.loc) el.innerHTML='📍 Location found (±'+Math.round(CAP.loc.acc)+' m)';
+  else if(CAP.locErr) el.innerHTML='<span style="color:var(--red)">❌ '+esc(CAP.locErr)+'</span> <button class="logout-btn" onclick="getLocation()">Retry</button>';
+  else el.innerHTML='📍 Getting your location…';
+  updSubmit();
+}
+function updSubmit(){
+  const R=D?.attendanceRules||{};
+  const ready=(!R.requirePhoto||CAP.photo)&&(!R.requireLocation||CAP.loc)&&!CAP.busy;
+  const b=document.getElementById('camSubmit');
+  b.disabled=!ready;
+  b.textContent=CAP.busy?'⏳ Saving…':(CAP.kind==='out'?'Submit Check Out':'Submit Check In');
+  b.className='att-btn '+(CAP.kind==='out'?'out':'go');
+}
+async function startCamera(){
+  const v=document.getElementById('camVideo');
+  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
     try{
-      const fresh=await sheetsGet();
-      applyToDB(fresh);
-      setSyncBadge('☁ Live');
-      setLoginStatus('Sign In', true);
-      showDiag([
-        '🔗 Server: ✅ Connected',
-        '👥 Staff loaded: '+DB.employees.length,
-        '✅ Ready — enter your PIN'
-      ]);
-    }
-    catch(e){
-      setSyncBadge('⚠ Offline');
-      console.warn('Sheets load failed:',e.message);
-      if(hasCached){
-        setLoginStatus('Sign In', true);
-        showDiag([
-          '🔗 Server: ⚠ Offline ('+e.message+')',
-          '💾 Using cached data: '+DB.employees.length+' staff',
-          '✅ Ready — enter your PIN'
-        ]);
-      } else {
-        setLoginStatus('⚠ Cannot reach server', false);
-        showDiag([
-          '🔗 Server: ❌ '+e.message,
-          '💾 No cached data',
-          '❌ Cannot login — check connection'
-        ]);
-      }
-    }
-    setInterval(async()=>{
-      try{
-        const fresh=await sheetsGet(); applyToDB(fresh);
-        setSyncBadge('☁ '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}));
-        if(currentUser){
-          if(document.getElementById('view-requests').classList.contains('active')) renderMyRequests();
-          if(document.getElementById('view-duty').classList.contains('active')) renderDuty();
-        }
-      }catch(e){ setSyncBadge('⚠'); }
-    },45000);
+      const my=CAP, st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:720}},audio:false});
+      if(CAP!==my || CAP.photo){ st.getTracks().forEach(t=>t.stop()); return; } // closed or already captured meanwhile
+      CAP.stream=st; v.srcObject=st; await v.play().catch(()=>{});
+      showCamState('live'); return;
+    }catch(e){ console.warn('camera',e); }
   }
+  showCamState('fallback');
+}
+function stopCamera(){ if(CAP.stream){ CAP.stream.getTracks().forEach(t=>t.stop()); CAP.stream=null; } }
+function toJpeg(src,w,h){
+  const max=480, sc=Math.min(1,max/Math.max(w,h));
+  const cv=document.createElement('canvas'); cv.width=Math.round(w*sc); cv.height=Math.round(h*sc);
+  cv.getContext('2d').drawImage(src,0,0,cv.width,cv.height);
+  return cv.toDataURL('image/jpeg',0.72);
+}
+function setPhoto(dataUrl){
+  CAP.photo=dataUrl.split(',')[1];
+  const img=document.getElementById('camPreview'); img.src=dataUrl;
+  stopCamera(); showCamState('preview');
+}
+function snap(){
+  const v=document.getElementById('camVideo');
+  if(!CAP.stream||!v.videoWidth){ return; }
+  setPhoto(toJpeg(v,v.videoWidth,v.videoHeight));
+}
+function fileFallback(input){
+  const f=input.files&&input.files[0]; if(!f) return;
+  const img=new Image();
+  img.onload=()=>{ setPhoto(toJpeg(img,img.naturalWidth,img.naturalHeight)); URL.revokeObjectURL(img.src); };
+  img.src=URL.createObjectURL(f);
+  input.value='';
+}
+function retake(){ CAP.photo=null; startCamera(); }
+function closeCapture(){ stopCamera(); document.getElementById('camOv').classList.remove('open'); CAP={}; }
+
+async function submitCapture(){
+  const err=document.getElementById('camErr'); err.style.display='none';
+  CAP.busy=true; updSubmit();
+  try{
+    const j=await api(CAP.kind==='in'?'staffCheckIn':'staffCheckOut',{
+      photo:CAP.photo||'', lat:CAP.loc?CAP.loc.lat:'', lng:CAP.loc?CAP.loc.lng:'', acc:CAP.loc?CAP.loc.acc:'', unscheduled:CAP.unscheduled });
+    applyBundle(j);
+    closeCapture();
+    switchTab('duty');
+    const box=document.createElement('div'); box.className='ok-box'; box.style.display='block'; box.textContent='✅ '+j.message;
+    document.getElementById('view-duty').prepend(box);
+  }catch(e){
+    if(e.auth){ closeCapture(); return logout(e.message); }
+    CAP.busy=false; updSubmit();
+    err.textContent=e.message; err.style.display='block';
+  }
+}
+
+// ── START ──
+(async()=>{
+  if(!PIN) return;
+  const btn=document.getElementById('loginBtn'); btn.disabled=true; btn.textContent='⏳ Signing in…';
+  try{ enterApp(await api('staffData')); }
+  catch(e){ logout(e.auth?'':e.message); }
+  finally{ btn.disabled=false; btn.textContent='Sign In'; }
 })();
 </script>
 </body>
